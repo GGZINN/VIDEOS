@@ -27,10 +27,6 @@ const CONFIG = {
 
   subtitulo: "Você já parou pra pensar como a energia elétrica faz parte da nossa vida? Assista aos vídeos e venha fazer parte dessa missão com a gente!",
 
-  // Integrantes do grupo (pode ter 1, 2, 3 ou mais nomes)
-  autores: ["[Integrante 1]", "[Integrante 2]", "[Integrante 3]"],
-  escola: "Escola Municipal Afonso Pena · 8º ano",
-
   botaoHero: "Assistir aos vídeos",
 
   secaoVideos: {
@@ -87,11 +83,6 @@ const CONFIG = {
       youtube: "",
     },
   ],
-
-  sobre: {
-    titulo: "Sobre o trabalho",
-    texto: "[Parágrafo curto explicando o problema, a hipótese, o método e o principal resultado do trabalho.]",
-  },
 
   rodape: "Escola Municipal Afonso Pena · Feira de Ciências",
 };
@@ -198,54 +189,6 @@ const CONFIG = {
     });
   }
 
-  // Autores: "bolinhas" com iniciais + nomes
-  const iniciais = (nome) => {
-    const p = nome.replace(/[^\p{L}\s]/gu, " ").trim().split(/\s+/).filter(Boolean);
-    if (!p.length) return "?";
-    return (p[0][0] + (p.length > 1 ? p[p.length - 1][0] : "")).toUpperCase();
-  };
-  const juntarNomes = (l) => (l.length <= 1 ? l.join("") : `${l.slice(0, -1).join(", ")} e ${l[l.length - 1]}`);
-
-  function montarAutores() {
-    const autores = (CONFIG.autores || []).filter(Boolean);
-    const box = $("#heroAuthors");
-    if (autores.length) {
-      const avatares = document.createElement("div");
-      avatares.className = "avatars";
-      avatares.setAttribute("aria-hidden", "true");
-      autores.slice(0, 4).forEach((nome) => {
-        const s = document.createElement("span");
-        s.className = "avatar";
-        s.textContent = iniciais(nome);
-        avatares.append(s);
-      });
-      const texto = document.createElement("p");
-      texto.className = "hero__names";
-      const forte = document.createElement("strong");
-      forte.textContent = juntarNomes(autores);
-      texto.append(forte);
-      if (CONFIG.escola) {
-        // Cada parte separada por "·" fica inteira na mesma linha (evita "8º ano" sozinho)
-        const linha = document.createElement("span");
-        CONFIG.escola.split("·").map((t) => t.trim()).filter(Boolean).forEach((parte, k) => {
-          if (k) linha.append(" · ");
-          const s = document.createElement("span");
-          s.className = "nowrap";
-          s.textContent = parte;
-          linha.append(s);
-        });
-        texto.append(document.createElement("br"), linha);
-      }
-      box.replaceChildren(avatares, texto);
-    }
-    $("#aboutPeople").replaceChildren(...autores.map((nome) => {
-      const s = document.createElement("span");
-      s.className = "chip chip--soft";
-      s.textContent = nome;
-      return s;
-    }));
-  }
-
   // Cartões de vídeo + itens do controle segmentado
   function montarVideos() {
     const lista = $("#videoList");
@@ -266,7 +209,7 @@ const CONFIG = {
         : `<a class="btn btn--ghost btn--small" href="#inicio">${ICONES.topo}Início</a>`;
       const proximo = i < total - 1
         ? `<a class="btn btn--ghost btn--small" href="#video-${n + 1}">Próximo${ICONES.proximo}</a>`
-        : `<a class="btn btn--ghost btn--small" href="#sobre">Sobre${ICONES.proximo}</a>`;
+        : `<a class="btn btn--ghost btn--small" href="#inicio">${ICONES.topo}Início</a>`;
 
       const card = document.createElement("article");
       card.className = "video-card glass reveal" + (ehVertical(video) ? " video-card--vertical" : "");
@@ -695,7 +638,6 @@ const CONFIG = {
   function iniciar() {
     preencherTextos();
     montarTitulo();
-    montarAutores();
     montarVideos();
     atualizarProgresso();
 

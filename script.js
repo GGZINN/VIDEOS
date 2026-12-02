@@ -29,7 +29,7 @@ const CONFIG = {
 
   // Integrantes do grupo (pode ter 1, 2, 3 ou mais nomes)
   autores: ["[Integrante 1]", "[Integrante 2]", "[Integrante 3]"],
-  escola: "[Escola · Turma]",
+  escola: "Escola Municipal Afonso Pena · 8º ano",
 
   botaoHero: "Assistir aos vídeos",
 
@@ -93,7 +93,7 @@ const CONFIG = {
     texto: "[Parágrafo curto explicando o problema, a hipótese, o método e o principal resultado do trabalho.]",
   },
 
-  rodape: "[Escola · Feira de Ciências]",
+  rodape: "Escola Municipal Afonso Pena · Feira de Ciências",
 };
 
 

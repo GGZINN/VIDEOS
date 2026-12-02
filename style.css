@@ -1,0 +1,636 @@
+/* ==========================================================================
+   style.css — Site da Feira de Ciências
+   --------------------------------------------------------------------------
+   Índice
+   1.  TEMA  ← mude cores, cantos, sombras e fontes aqui
+   2.  Base
+   3.  Vidro fosco (glass)
+   4.  Fundo animado
+   5.  Barra superior e controle segmentado
+   6.  Hero
+   7.  Botões e chips
+   8.  Vídeos (cartões e player)
+   9.  Sobre, progresso e rodapé
+   10. Toast (aviso flutuante)
+   11. Animações
+   12. Telas maiores e mouse
+   13. Acessibilidade: movimento e transparência reduzidos
+   ========================================================================== */
+
+
+/* ==========================================================================
+   1. TEMA — paleta "laboratório à noite"
+   Troque só os valores abaixo para mudar o visual inteiro do site.
+   ========================================================================== */
+:root {
+  /* Fundo e texto */
+  --bg: #060a16;            /* azul-noite quase preto */
+  --bg-elev: #111936;       /* superfícies sólidas (fallback do vidro) */
+  --text: #f3f6ff;          /* texto principal */
+  --text-muted: #b6bfdc;    /* texto secundário (contraste ~10:1 no fundo) */
+
+  /* Cores de destaque (degradês, botões, detalhes) */
+  --accent: #5ce1e6;        /* ciano   — "tecnologia" */
+  --accent-2: #8b7cff;      /* violeta — "física/espaço" */
+  --accent-3: #7cf29a;      /* verde   — "biologia/vida" */
+  --on-accent: #050816;     /* texto sobre botões coloridos */
+
+  /* Vidro fosco */
+  --glass-bg: rgba(255, 255, 255, 0.07);
+  --glass-bg-strong: rgba(17, 24, 52, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-blur: 20px;
+
+  /* Cantos arredondados */
+  --radius-xl: 28px;
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --radius-pill: 999px;
+
+  /* Sombras suaves */
+  --shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.7), 0 2px 8px rgba(0, 0, 0, 0.25);
+
+  /* Curvas de animação estilo iOS */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);     /* desaceleração suave */
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* leve "quique" de mola */
+
+  /* Fonte do sistema (San Francisco no iPhone/Mac, Segoe no Windows, Roboto no Android) */
+  --font: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* Largura máxima do conteúdo */
+  --content: 760px;
+}
+
+
+/* ==========================================================================
+   2. BASE
+   ========================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+img, svg, iframe { display: block; max-width: 100%; }
+h1, h2, h3, p { margin: 0; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.85em; }
+
+/* Anel de foco visível para quem navega pelo teclado */
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+.container { width: min(100% - 32px, var(--content)); margin-inline: auto; }
+
+.skip-link {
+  position: fixed; z-index: 100; left: 12px; top: -64px;
+  padding: 10px 18px; border-radius: var(--radius-pill);
+  background: var(--accent); color: var(--on-accent);
+  font-weight: 650; text-decoration: none;
+  transition: top 0.3s var(--ease);
+}
+.skip-link:focus { top: 12px; }
+
+.fallback, .noscript { color: var(--text-muted); text-align: center; padding: 24px; }
+
+
+/* ==========================================================================
+   3. VIDRO FOSCO (glassmorphism)
+   ========================================================================== */
+.glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.glass--strong { background: var(--glass-bg-strong); }
+
+/* Navegadores sem backdrop-filter recebem um fundo sólido legível */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass { background: var(--bg-elev); }
+}
+
+
+/* ==========================================================================
+   4. FUNDO ANIMADO
+   As "orbs" são degradês radiais (mais leves que filter: blur no celular).
+   ========================================================================== */
+.bg {
+  position: fixed; inset: 0; z-index: -1;
+  overflow: hidden; pointer-events: none;
+  background: radial-gradient(120% 70% at 50% -10%, #16204a 0%, var(--bg) 62%);
+}
+
+.orb { position: absolute; border-radius: 50%; will-change: transform; }
+.orb--a {
+  width: 90vmax; height: 90vmax; left: -40vmax; top: -35vmax;
+  background: radial-gradient(closest-side, rgba(92, 225, 230, 0.26), transparent);
+  animation: float 22s ease-in-out infinite alternate;
+}
+.orb--b {
+  width: 80vmax; height: 80vmax; right: -45vmax; top: 10vh;
+  background: radial-gradient(closest-side, rgba(139, 124, 255, 0.3), transparent);
+  animation: float 26s ease-in-out infinite alternate-reverse;
+}
+.orb--c {
+  width: 70vmax; height: 70vmax; left: -20vmax; top: 85vh;
+  background: radial-gradient(closest-side, rgba(124, 242, 154, 0.14), transparent);
+  animation: float 30s ease-in-out infinite alternate;
+}
+
+/* Rede de "moléculas" desenhada pelo script.js */
+.particles { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+
+/* ==========================================================================
+   5. BARRA SUPERIOR + CONTROLE SEGMENTADO (estilo iOS)
+   ========================================================================== */
+.topbar {
+  position: fixed; z-index: 40;
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  left: 50%;
+  width: min(100% - 20px, 600px);
+  display: flex; align-items: center; gap: 10px;
+  padding: 6px 6px 6px 18px;
+  border-radius: var(--radius-pill);
+  transform: translate(-50%, calc(-100% - 24px));
+  opacity: 0;
+  transition: transform 0.6s var(--ease), opacity 0.35s ease;
+}
+.topbar.is-shown { transform: translate(-50%, 0); opacity: 1; }
+
+.topbar__brand {
+  flex: 1; min-width: 0;
+  font-weight: 650; font-size: 0.95rem; letter-spacing: -0.01em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  text-decoration: none;
+}
+
+.segmented {
+  --n: 3;   /* quantidade de itens (definida pelo JS) */
+  --i: 0;   /* item ativo (definido pelo JS) */
+  position: relative;
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.08);
+}
+/* "Pílula" que desliza até o item ativo */
+.segmented__thumb {
+  position: absolute; top: 3px; bottom: 3px; left: 3px;
+  width: calc((100% - 6px) / var(--n));
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transform: translateX(calc(var(--i) * 100%));
+  opacity: 0;
+  transition: transform 0.5s var(--spring), opacity 0.3s;
+}
+.segmented.has-active .segmented__thumb { opacity: 1; }
+
+.segmented__item {
+  position: relative; z-index: 1;
+  display: grid; place-items: center;
+  min-height: 40px; padding: 0 14px;
+  border-radius: var(--radius-pill);
+  font-size: 0.85rem; font-weight: 600;
+  color: var(--text-muted); text-decoration: none; white-space: nowrap;
+  transition: color 0.25s, transform 0.3s var(--spring);
+}
+.segmented__item.is-active { color: var(--text); }
+.segmented__item:active { transform: scale(0.94); }
+/* Pontinho verde = vídeo já assistido */
+.segmented__item.is-watched::after {
+  content: ""; position: absolute; top: 7px; right: 8px;
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent-3); box-shadow: 0 0 8px var(--accent-3);
+}
+
+@media (max-width: 400px) {
+  .topbar { padding-left: 6px; }
+  .topbar__brand { display: none; }
+  .segmented { flex: 1; }
+  .segmented__item { padding: 0 8px; }
+}
+
+
+/* ==========================================================================
+   6. HERO
+   ========================================================================== */
+.hero {
+  position: relative; isolation: isolate;
+  min-height: 100vh; min-height: 100svh;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: calc(env(safe-area-inset-top, 0px) + 64px) 0 120px;
+  overflow: clip;
+}
+.hero__inner { will-change: transform, opacity; transform-origin: 50% 30%; }
+
+.hero__title {
+  margin: 22px 0 18px;
+  font-size: clamp(2.6rem, 12vw, 5.75rem);
+  font-weight: 800; line-height: 1.02; letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.hero__subtitle {
+  max-width: 34ch;
+  font-size: clamp(1.05rem, 4.4vw, 1.35rem);
+  color: var(--text-muted);
+  text-wrap: pretty;
+}
+
+.hero__authors { display: flex; align-items: center; gap: 12px; margin-top: 26px; }
+.avatars { display: flex; flex-shrink: 0; }
+.avatar {
+  width: 36px; height: 36px; margin-left: -10px;
+  display: grid; place-items: center;
+  border-radius: 50%; border: 2px solid var(--bg);
+  font-size: 0.75rem; font-weight: 750; color: var(--on-accent);
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+}
+.avatar:first-child { margin-left: 0; }
+.avatar:nth-child(2) { background: linear-gradient(135deg, var(--accent-2), var(--accent-3)); }
+.avatar:nth-child(3) { background: linear-gradient(135deg, var(--accent-3), var(--accent)); }
+.hero__names { font-size: 0.9rem; line-height: 1.35; color: var(--text-muted); }
+.hero__names strong { color: var(--text); font-weight: 650; }
+
+.hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; margin-top: 32px; }
+.hero__count { font-size: 0.85rem; color: var(--text-muted); }
+
+/* Átomo decorativo */
+.atom {
+  position: absolute; z-index: -1;
+  top: 6%; right: -22%;
+  width: min(85vw, 460px);
+  opacity: 0.3;
+  animation: spin 60s linear infinite;
+}
+
+/* Indicador "role para baixo" */
+.scroll-hint {
+  position: absolute; left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 28px);
+  translate: -50% 0;
+  width: 26px; height: 42px;
+  display: flex; justify-content: center; padding-top: 7px;
+  border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 14px;
+}
+.scroll-hint span {
+  width: 4px; height: 8px; border-radius: 2px;
+  background: var(--text);
+  animation: scrollDot 1.8s var(--ease) infinite;
+}
+
+
+/* ==========================================================================
+   7. BOTÕES E CHIPS
+   ========================================================================== */
+.chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 7px 14px; border-radius: var(--radius-pill);
+  font-size: 0.8rem; font-weight: 600; letter-spacing: 0.02em;
+}
+.chip--soft {
+  padding: 5px 11px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.chip__dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--accent-3);
+  animation: pulse 2.2s infinite;
+}
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 52px; padding: 0 24px;
+  border: 0; border-radius: var(--radius-pill);
+  font-weight: 650; font-size: 1rem; text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.35s var(--spring), box-shadow 0.3s, background 0.3s;
+}
+.btn:active { transform: scale(0.95); }
+.btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+.btn--primary {
+  color: var(--on-accent);
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  box-shadow: 0 12px 30px -10px rgba(92, 225, 230, 0.6);
+}
+.btn--ghost {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--glass-border);
+}
+.btn--small { min-height: 44px; padding: 0 16px; font-size: 0.9rem; }
+
+
+/* ==========================================================================
+   8. VÍDEOS
+   ========================================================================== */
+.videos { padding: 24px 0 8px; }
+
+.section-head { padding: 0 4px 24px; }
+.section-head h2 {
+  font-size: clamp(1.8rem, 7vw, 2.6rem);
+  font-weight: 750; line-height: 1.1; letter-spacing: -0.025em;
+}
+.section-head p { margin-top: 8px; color: var(--text-muted); }
+
+.video-list { display: grid; gap: 22px; }
+
+.video-card {
+  position: relative; isolation: isolate; overflow: hidden;
+  padding: 14px 14px 18px;
+  border-radius: var(--radius-xl);
+  scroll-margin-top: 84px; /* espaço para a barra superior ao pular para o vídeo */
+}
+/* Brilho que segue o dedo/mouse */
+.video-card::before, .about::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.09), transparent 45%);
+  opacity: 0; transition: opacity 0.4s;
+}
+.video-card.is-touched::before, .about.is-touched::before { opacity: 1; }
+
+.video-card__top {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 4px 6px 12px;
+}
+.badge {
+  font-size: 0.85rem; font-weight: 750; letter-spacing: 0.08em;
+  color: var(--accent); font-variant-numeric: tabular-nums;
+}
+.badge__total { color: var(--text-muted); opacity: 0.7; }
+.video-card__meta { display: flex; align-items: center; gap: 8px; }
+.seen {
+  display: none; align-items: center; gap: 4px;
+  font-size: 0.78rem; font-weight: 650; color: var(--accent-3);
+}
+.seen svg { width: 14px; height: 14px; }
+.video-card.is-watched .seen { display: inline-flex; }
+
+/* Área do vídeo: 16:9 com cantos arredondados */
+.player {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: #000;
+  transform: translateZ(0); /* corrige cantos no Safari */
+  transition: transform 0.35s var(--spring);
+}
+.player:has(.player__facade:active) { transform: scale(0.97); }
+.player iframe,
+.player video {
+  position: absolute; inset: 0; width: 100%; height: 100%; border: 0;
+  background: #000;
+  object-fit: contain; /* vídeo vertical aparece inteiro, com faixas pretas */
+  transition: opacity 0.4s;
+}
+.player.is-loading iframe,
+.player.is-loading video { opacity: 0; }
+
+/* "Fachada": miniatura + botão play. O iframe só carrega no toque. */
+.player__facade {
+  position: absolute; inset: 0;
+  width: 100%; padding: 0; border: 0; margin: 0;
+  background: linear-gradient(135deg, #1a2350, #0b1028);
+  cursor: pointer;
+}
+.player__facade img {
+  width: 100%; height: 100%; object-fit: cover;
+  transition: transform 0.7s var(--ease);
+}
+.player__shade {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.6), transparent 55%);
+}
+.play-btn {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+  width: 72px; height: 72px; border-radius: 50%;
+  display: grid; place-items: center;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  transition: scale 0.4s var(--spring);
+}
+.play-btn svg { width: 28px; height: 28px; margin-left: 4px; }
+.player__hint {
+  position: absolute; left: 14px; bottom: 12px;
+  font-size: 0.8rem; font-weight: 600; color: rgba(255, 255, 255, 0.9);
+}
+
+.spinner {
+  position: absolute; left: 50%; top: 50%;
+  width: 36px; height: 36px; margin: -18px 0 0 -18px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.2); border-top-color: var(--accent);
+  animation: spin 0.8s linear infinite;
+}
+.player:not(.is-loading) .spinner { display: none; }
+
+/* Espaço reservado enquanto o link do vídeo não foi colado */
+.player--placeholder {
+  display: grid; place-items: center;
+  border: 1.5px dashed rgba(255, 255, 255, 0.25);
+  background:
+    linear-gradient(135deg, rgba(92, 225, 230, 0.12), rgba(139, 124, 255, 0.12)),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.03) 0 12px, transparent 12px 24px);
+}
+.placeholder { display: grid; justify-items: center; gap: 6px; padding: 16px; text-align: center; }
+.placeholder__icon {
+  width: 52px; height: 52px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: rgba(255, 255, 255, 0.1); color: var(--text-muted);
+}
+.placeholder__icon svg { width: 22px; height: 22px; margin-left: 3px; }
+.placeholder small { color: var(--text-muted); font-size: 0.78rem; }
+
+.video-card__title {
+  margin: 16px 6px 6px;
+  font-size: 1.3rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.015em;
+}
+.video-card__desc { margin: 0 6px; color: var(--text-muted); }
+.video-card__nav { display: flex; gap: 10px; margin-top: 18px; }
+.video-card__nav .btn { flex: 1; }
+
+
+/* ==========================================================================
+   9. SOBRE, PROGRESSO E RODAPÉ
+   ========================================================================== */
+.about {
+  position: relative; isolation: isolate; overflow: hidden;
+  margin-top: 30px; padding: 26px 22px;
+  border-radius: var(--radius-xl);
+  scroll-margin-top: 84px;
+}
+.about h2 { font-size: clamp(1.5rem, 6vw, 2rem); font-weight: 750; letter-spacing: -0.02em; }
+.about p { margin-top: 10px; color: var(--text-muted); }
+.people { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+
+.footer { padding: 30px 0 calc(env(safe-area-inset-bottom, 0px) + 40px); }
+
+.progress { padding: 18px 20px; border-radius: var(--radius-lg); }
+.progress__top { display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--text-muted); }
+.progress__top strong { color: var(--text); font-variant-numeric: tabular-nums; }
+.progress__track {
+  height: 8px; margin-top: 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+.progress__bar {
+  display: block; height: 100%; width: 0%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), var(--accent-3));
+  transition: width 0.8s var(--spring);
+}
+
+.footer__actions { display: flex; gap: 10px; margin-top: 16px; }
+.footer__actions .btn { flex: 1; }
+.footer__note { margin-top: 22px; text-align: center; font-size: 0.8rem; color: var(--text-muted); }
+
+
+/* ==========================================================================
+   10. TOAST
+   ========================================================================== */
+.toast {
+  position: fixed; z-index: 60; left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 20px);
+  max-width: calc(100% - 32px);
+  padding: 12px 18px;
+  border-radius: var(--radius-pill);
+  font-size: 0.9rem; font-weight: 550; text-align: center;
+  transform: translate(-50%, 160%);
+  opacity: 0; pointer-events: none;
+  transition: transform 0.5s var(--spring), opacity 0.3s;
+}
+.toast.is-shown { transform: translate(-50%, 0); opacity: 1; }
+
+
+/* ==========================================================================
+   11. ANIMAÇÕES
+   ========================================================================== */
+
+/* Título: cada palavra sobe e desfoca → foca */
+.word { display: inline-block; }
+.js .word { opacity: 0; }
+.is-ready .word {
+  animation: wordIn 0.9s var(--ease) forwards;
+  animation-delay: calc(0.12s + var(--i) * 0.07s);
+}
+
+/* Palavras entre *asteriscos* no CONFIG ganham degradê animado */
+.gradient-text {
+  background: linear-gradient(100deg, var(--accent) 0%, var(--accent-2) 35%, var(--accent-3) 65%, var(--accent) 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+  padding-bottom: 0.06em;
+}
+.is-ready .word.gradient-text {
+  animation: wordIn 0.9s var(--ease) forwards, shimmer 6s linear infinite;
+  animation-delay: calc(0.12s + var(--i) * 0.07s), 1.4s;
+}
+
+/* Demais elementos do hero entram em sequência (--d = atraso) */
+.js .enter { opacity: 0; }
+.is-ready .enter { animation: enterUp 0.9s var(--ease) both; animation-delay: var(--d, 0s); }
+
+/* Elementos que aparecem ao rolar a página */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(28px) scale(0.98);
+  transition: opacity 0.8s var(--ease), transform 0.8s var(--ease);
+}
+.js .reveal.is-visible { opacity: 1; transform: none; }
+
+@keyframes wordIn {
+  from { opacity: 0; transform: translateY(0.45em) scale(0.96); filter: blur(10px); }
+  to   { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes enterUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes shimmer { to { background-position: 200% center; } }
+@keyframes float {
+  0%   { translate: 0 0; }
+  50%  { translate: 4vmax -3vmax; }
+  100% { translate: -3vmax 4vmax; }
+}
+@keyframes spin { to { rotate: 360deg; } }
+@keyframes pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(124, 242, 154, 0.55); }
+  70%  { box-shadow: 0 0 0 10px rgba(124, 242, 154, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(124, 242, 154, 0); }
+}
+@keyframes scrollDot {
+  0%   { opacity: 0; transform: translateY(0); }
+  30%  { opacity: 1; }
+  100% { opacity: 0; transform: translateY(14px); }
+}
+
+
+/* ==========================================================================
+   12. TELAS MAIORES E MOUSE
+   ========================================================================== */
+@media (min-width: 900px) {
+  .hero { padding-bottom: 140px; }
+  .video-card { padding: 18px 18px 22px; }
+  .atom { right: -10%; }
+}
+
+@media (hover: hover) {
+  .video-card:hover::before, .about:hover::before { opacity: 1; }
+  .btn--ghost:hover { background: rgba(255, 255, 255, 0.14); }
+  .btn--primary:hover { box-shadow: 0 16px 40px -10px rgba(92, 225, 230, 0.8); }
+  .player__facade:hover img { transform: scale(1.04); }
+  .player__facade:hover .play-btn { scale: 1.08; }
+}
+
+
+/* ==========================================================================
+   13. ACESSIBILIDADE
+   ========================================================================== */
+/* Quem pediu "reduzir movimento" no celular vê tudo parado e imediato */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .js .word, .js .enter, .js .reveal { opacity: 1; transform: none; filter: none; }
+  .atom { display: none; }
+}
+
+/* Quem pediu "reduzir transparência" recebe superfícies sólidas */
+@media (prefers-reduced-transparency: reduce) {
+  .glass { background: var(--bg-elev); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}

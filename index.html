@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#060a16">
+  <meta name="description" content="Projeto da Feira de Ciências: assista aos 3 vídeos do trabalho.">
+  <title>Projeto · Feira de Ciências</title>
+
+  <!-- Acelera o carregamento das miniaturas dos vídeos -->
+  <link rel="preconnect" href="https://i.ytimg.com">
+  <link rel="stylesheet" href="style.css">
+
+  <script>
+    // Marca que o JavaScript está ativo (libera as animações de entrada).
+    // Se o script.js não carregar em 4 s (internet ruim), mostra tudo sem animação.
+    document.documentElement.classList.add("js");
+    setTimeout(function () {
+      if (!window.__siteOk) document.documentElement.classList.remove("js");
+    }, 4000);
+  </script>
+  <script defer src="script.js"></script>
+</head>
+
+<body>
+  <a class="skip-link" href="#videos">Pular para os vídeos</a>
+
+  <!-- ===== FUNDO ANIMADO (decorativo) ===== -->
+  <div class="bg" aria-hidden="true">
+    <div class="orb orb--a" data-depth="0.25"></div>
+    <div class="orb orb--b" data-depth="0.45"></div>
+    <div class="orb orb--c" data-depth="0.15"></div>
+    <canvas class="particles" id="particles"></canvas>
+  </div>
+
+  <!-- ===== BARRA SUPERIOR (aparece ao rolar) ===== -->
+  <header class="topbar glass glass--strong" id="topbar">
+    <a class="topbar__brand" href="#inicio" data-text="marca">Projeto</a>
+    <nav class="segmented" id="segmented" aria-label="Navegar entre os vídeos"></nav>
+  </header>
+
+  <main>
+    <!-- ===== HERO ===== -->
+    <section class="hero container" id="inicio" aria-labelledby="heroTitle">
+      <!-- Átomo decorativo girando ao fundo -->
+      <svg class="atom" viewBox="0 0 200 200" aria-hidden="true">
+        <defs>
+          <linearGradient id="atomGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" style="stop-color: var(--accent)"/>
+            <stop offset="1" style="stop-color: var(--accent-2)"/>
+          </linearGradient>
+        </defs>
+        <g fill="none" stroke="url(#atomGrad)" stroke-width="1.2">
+          <ellipse cx="100" cy="100" rx="92" ry="32"/>
+          <ellipse cx="100" cy="100" rx="92" ry="32" transform="rotate(60 100 100)"/>
+          <ellipse cx="100" cy="100" rx="92" ry="32" transform="rotate(120 100 100)"/>
+        </g>
+        <circle cx="100" cy="100" r="9" fill="url(#atomGrad)"/>
+        <circle cx="192" cy="100" r="4" fill="var(--accent)"/>
+        <circle cx="54" cy="20.3" r="4" fill="var(--accent-2)"/>
+        <circle cx="54" cy="179.7" r="4" fill="var(--accent-3)"/>
+      </svg>
+
+      <div class="hero__inner">
+        <p class="chip glass enter" style="--d: 0s">
+          <span class="chip__dot" aria-hidden="true"></span>
+          <span data-text="selo">Feira de Ciências</span>
+        </p>
+
+        <!-- O título é montado palavra por palavra pelo script.js -->
+        <h1 class="hero__title" id="heroTitle">[Título do trabalho aqui]</h1>
+
+        <p class="hero__subtitle enter" style="--d: .55s" data-text="subtitulo"></p>
+
+        <div class="hero__authors enter" style="--d: .7s" id="heroAuthors"></div>
+
+        <div class="hero__actions enter" style="--d: .85s">
+          <a class="btn btn--primary" href="#videos">
+            <span data-text="botaoHero">Assistir aos vídeos</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <span class="hero__count" id="heroCount"></span>
+        </div>
+      </div>
+
+      <a class="scroll-hint" href="#videos" aria-label="Rolar até os vídeos"><span></span></a>
+    </section>
+
+    <!-- ===== VÍDEOS ===== -->
+    <section class="videos container" id="videos" aria-labelledby="videosTitle">
+      <header class="section-head reveal">
+        <h2 id="videosTitle" data-text="secaoVideos.titulo">Vídeos</h2>
+        <p data-text="secaoVideos.descricao"></p>
+      </header>
+
+      <!-- Os cartões de vídeo são criados pelo script.js a partir do CONFIG -->
+      <div class="video-list" id="videoList">
+        <p class="fallback">Carregando os vídeos… Se demorar, recarregue a página.</p>
+      </div>
+    </section>
+
+    <!-- ===== SOBRE O TRABALHO ===== -->
+    <section class="container" aria-labelledby="sobreTitulo">
+      <div class="about glass reveal" id="sobre">
+        <h2 id="sobreTitulo" data-text="sobre.titulo">Sobre o trabalho</h2>
+        <p data-text="sobre.texto"></p>
+        <div class="people" id="aboutPeople"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== RODAPÉ ===== -->
+  <footer class="footer container">
+    <div class="progress glass reveal">
+      <div class="progress__top">
+        <span>Seu progresso</span>
+        <strong id="progressText">0 de 3</strong>
+      </div>
+      <div class="progress__track" id="progress" role="progressbar" aria-label="Vídeos assistidos" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <span class="progress__bar" id="progressBar"></span>
+      </div>
+    </div>
+
+    <div class="footer__actions">
+      <button class="btn btn--ghost" id="shareBtn" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Compartilhar
+      </button>
+      <a class="btn btn--ghost" href="#inicio">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Topo
+      </a>
+    </div>
+
+    <p class="footer__note" data-text="rodape"></p>
+  </footer>
+
+  <!-- Aviso flutuante (link copiado, sem internet etc.) -->
+  <div class="toast glass glass--strong" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <p class="noscript">Ative o JavaScript do navegador para ver os vídeos.</p>
+  </noscript>
+</body>
+</html>

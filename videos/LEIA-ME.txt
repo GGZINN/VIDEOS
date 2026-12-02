@@ -1,0 +1,16 @@
+PASTA DOS VÍDEOS
+================
+
+Coloque aqui os arquivos com EXATAMENTE estes nomes (tudo minúsculo):
+
+  video1.mp4   video1.jpg  (capa, opcional)
+  video2.mp4   video2.jpg  (capa, opcional)
+  video3.mp4   video3.jpg  (capa, opcional)
+
+O site encontra os arquivos sozinho. Não precisa mexer no código.
+Para usar outros nomes, altere "arquivo" e "capa" no CONFIG do script.js.
+
+Regras:
+- Formato: MP4 (vídeo H.264 + áudio AAC). Outros formatos podem não tocar no iPhone.
+- Tamanho: no máximo 100 MB por arquivo (limite do GitHub). Ideal: até 30 MB.
+- Capa: JPG 1280x720 (16:9), até 200 KB. Se não enviar, aparece um fundo em degradê.

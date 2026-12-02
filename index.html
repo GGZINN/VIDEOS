@@ -49,7 +49,15 @@
     <section class="hero container" id="inicio" aria-labelledby="heroTitle">
       <!-- Lâmpada decorativa: acende ao abrir o site (tema: energia elétrica) -->
       <svg class="bulb" viewBox="-20 -24 240 250" aria-hidden="true">
-        <circle class="bulb__glow" cx="100" cy="92" r="74"/>
+        <defs>
+          <!-- Brilho em degradê radial: some suavemente, sem bordas -->
+          <radialGradient id="bulbGlow">
+            <stop offset="0" style="stop-color: var(--accent); stop-opacity: .5"/>
+            <stop offset=".4" style="stop-color: var(--accent); stop-opacity: .2"/>
+            <stop offset="1" style="stop-color: var(--accent); stop-opacity: 0"/>
+          </radialGradient>
+        </defs>
+        <circle class="bulb__glow" cx="100" cy="92" r="120" fill="url(#bulbGlow)"/>
         <g class="bulb__rays">
           <line x1="100" y1="2" x2="100" y2="-16"/>
           <line x1="40" y1="30" x2="27" y2="17"/>

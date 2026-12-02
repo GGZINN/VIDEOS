@@ -19,21 +19,24 @@
 
 
 /* ==========================================================================
-   1. TEMA — paleta "laboratório à noite"
+   1. TEMA — paleta "energia elétrica"
+   Tirada dos próprios vídeos: azul do uniforme, amarelo do raio, verde da folha.
    Troque só os valores abaixo para mudar o visual inteiro do site.
    ========================================================================== */
 :root {
   /* Fundo e texto */
-  --bg: #060a16;            /* azul-noite quase preto */
-  --bg-elev: #111936;       /* superfícies sólidas (fallback do vidro) */
-  --text: #f3f6ff;          /* texto principal */
-  --text-muted: #b6bfdc;    /* texto secundário (contraste ~10:1 no fundo) */
+  --bg: #050b1c;            /* azul-noite quase preto */
+  --bg-elev: #0f1a3a;       /* superfícies sólidas (fallback do vidro) */
+  --text: #f4f7ff;          /* texto principal */
+  --text-muted: #b8c3e0;    /* texto secundário (contraste ~10:1 no fundo) */
 
   /* Cores de destaque (degradês, botões, detalhes) */
-  --accent: #5ce1e6;        /* ciano   — "tecnologia" */
-  --accent-2: #8b7cff;      /* violeta — "física/espaço" */
-  --accent-3: #7cf29a;      /* verde   — "biologia/vida" */
-  --on-accent: #050816;     /* texto sobre botões coloridos */
+  --accent: #ffd23f;        /* amarelo — energia / raio */
+  --accent-2: #4f8bff;      /* azul    — uniforme / eletricidade */
+  --accent-3: #4fe08a;      /* verde   — economia / meio ambiente */
+  --on-accent: #06102a;     /* texto sobre botões coloridos */
+  --particle: #6fa2ff;      /* cor da rede de partículas do fundo */
+  --glow: rgba(255, 210, 63, 0.55); /* brilho da lâmpada e do botão */
 
   /* Vidro fosco */
   --glass-bg: rgba(255, 255, 255, 0.07);
@@ -137,23 +140,23 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 .bg {
   position: fixed; inset: 0; z-index: -1;
   overflow: hidden; pointer-events: none;
-  background: radial-gradient(120% 70% at 50% -10%, #16204a 0%, var(--bg) 62%);
+  background: radial-gradient(120% 70% at 50% -10%, #12245a 0%, var(--bg) 62%);
 }
 
 .orb { position: absolute; border-radius: 50%; will-change: transform; }
 .orb--a {
   width: 90vmax; height: 90vmax; left: -40vmax; top: -35vmax;
-  background: radial-gradient(closest-side, rgba(92, 225, 230, 0.26), transparent);
+  background: radial-gradient(closest-side, rgba(79, 139, 255, 0.32), transparent);
   animation: float 22s ease-in-out infinite alternate;
 }
 .orb--b {
   width: 80vmax; height: 80vmax; right: -45vmax; top: 10vh;
-  background: radial-gradient(closest-side, rgba(139, 124, 255, 0.3), transparent);
+  background: radial-gradient(closest-side, rgba(255, 210, 63, 0.16), transparent);
   animation: float 26s ease-in-out infinite alternate-reverse;
 }
 .orb--c {
   width: 70vmax; height: 70vmax; left: -20vmax; top: 85vh;
-  background: radial-gradient(closest-side, rgba(124, 242, 154, 0.14), transparent);
+  background: radial-gradient(closest-side, rgba(79, 224, 138, 0.14), transparent);
   animation: float 30s ease-in-out infinite alternate;
 }
 
@@ -277,14 +280,34 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 .hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; margin-top: 32px; }
 .hero__count { font-size: 0.85rem; color: var(--text-muted); }
 
-/* Átomo decorativo */
-.atom {
+/* Lâmpada decorativa: "acende" ao abrir o site e depois pulsa de leve */
+.bulb {
   position: absolute; z-index: -1;
-  top: 6%; right: -22%;
-  width: min(85vw, 460px);
-  opacity: 0.3;
-  animation: spin 60s linear infinite;
+  top: 4%; right: -14%;
+  width: min(72vw, 380px);
+  opacity: 0.9;
+  pointer-events: none;
 }
+.bulb__glow { fill: var(--glow); filter: blur(28px); opacity: 0; transform-origin: 100px 92px; }
+.bulb__glass { fill: rgba(255, 255, 255, 0.04); stroke: rgba(255, 255, 255, 0.22); stroke-width: 1.5; }
+.bulb__base { fill: none; stroke: rgba(255, 255, 255, 0.28); stroke-width: 1.5; stroke-linecap: round; }
+.bulb__filament { fill: none; stroke: rgba(255, 255, 255, 0.25); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.bulb__rays { stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; opacity: 0; transform-origin: 100px 92px; }
+
+.is-ready .bulb__glow { animation: bulbOn 1.6s 0.5s steps(1, end) forwards, glowPulse 4s 2.4s ease-in-out infinite; }
+.is-ready .bulb__filament { animation: filamentOn 1.6s 0.5s steps(1, end) forwards; }
+.is-ready .bulb__rays { animation: raysOn 0.8s 2.1s var(--ease) forwards; }
+
+@keyframes bulbOn {      /* pisca como lâmpada ligando */
+  0% { opacity: 0; } 12% { opacity: 0.5; } 20% { opacity: 0; } 34% { opacity: 0.8; }
+  42% { opacity: 0.1; } 60%, 100% { opacity: 1; }
+}
+@keyframes filamentOn {
+  0% { stroke: rgba(255,255,255,.25); } 12% { stroke: var(--accent); } 20% { stroke: rgba(255,255,255,.25); }
+  34%, 100% { stroke: var(--accent); }
+}
+@keyframes raysOn { from { opacity: 0; transform: scale(0.85); } to { opacity: 0.85; transform: none; } }
+@keyframes glowPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.7; transform: scale(0.94); } }
 
 /* Indicador "role para baixo" */
 .scroll-hint {
@@ -335,8 +358,8 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 
 .btn--primary {
   color: var(--on-accent);
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  box-shadow: 0 12px 30px -10px rgba(92, 225, 230, 0.6);
+  background: linear-gradient(135deg, var(--accent), var(--accent-3));
+  box-shadow: 0 12px 30px -10px var(--glow);
 }
 .btn--ghost {
   color: var(--text);
@@ -459,7 +482,7 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
   display: grid; place-items: center;
   border: 1.5px dashed rgba(255, 255, 255, 0.25);
   background:
-    linear-gradient(135deg, rgba(92, 225, 230, 0.12), rgba(139, 124, 255, 0.12)),
+    linear-gradient(135deg, rgba(79, 139, 255, 0.14), rgba(255, 210, 63, 0.08)),
     repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.03) 0 12px, transparent 12px 24px);
 }
 .placeholder { display: grid; justify-items: center; gap: 6px; padding: 16px; text-align: center; }
@@ -470,6 +493,33 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 }
 .placeholder__icon svg { width: 22px; height: 22px; margin-left: 3px; }
 .placeholder small { color: var(--text-muted); font-size: 0.78rem; }
+
+/* Duração no canto da capa (como nos apps de vídeo curto) */
+.player__time {
+  position: absolute; right: 12px; bottom: 12px;
+  padding: 3px 9px; border-radius: var(--radius-pill);
+  font-size: 0.75rem; font-weight: 650; font-variant-numeric: tabular-nums;
+  color: #fff; background: rgba(0, 0, 0, 0.55);
+}
+
+/* ---------- Vídeo VERTICAL (9:16, gravado no celular) ----------
+   Ocupa quase a tela toda no celular, como um Story/Reels, e no
+   computador fica ao lado do texto. Definido por "formato" no CONFIG. */
+.player--vertical {
+  --player-h: min(72svh, 620px);
+  aspect-ratio: 9 / 16;
+  width: min(100%, calc(var(--player-h) * 9 / 16));
+  margin-inline: auto;
+  border-radius: var(--radius-xl);
+}
+.player--vertical .player__shade {
+  background:
+    linear-gradient(to top, rgba(0, 0, 0, 0.55), transparent 30%),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.35), transparent 18%);
+}
+.player--vertical .play-btn { width: 80px; height: 80px; }
+.player--vertical .player__hint { left: 50%; translate: -50% 0; bottom: 18px; white-space: nowrap; }
+.player--vertical .player__time { top: 14px; right: 14px; bottom: auto; }
 
 .video-card__title {
   margin: 16px 6px 6px;
@@ -586,9 +636,9 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 }
 @keyframes spin { to { rotate: 360deg; } }
 @keyframes pulse {
-  0%   { box-shadow: 0 0 0 0 rgba(124, 242, 154, 0.55); }
-  70%  { box-shadow: 0 0 0 10px rgba(124, 242, 154, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(124, 242, 154, 0); }
+  0%   { box-shadow: 0 0 0 0 rgba(79, 224, 138, 0.55); }
+  70%  { box-shadow: 0 0 0 10px rgba(79, 224, 138, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(79, 224, 138, 0); }
 }
 @keyframes scrollDot {
   0%   { opacity: 0; transform: translateY(0); }
@@ -600,16 +650,38 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
 /* ==========================================================================
    12. TELAS MAIORES E MOUSE
    ========================================================================== */
+/* Tablet/computador: vídeo vertical à esquerda, texto à direita */
+@media (min-width: 720px) {
+  .video-card--vertical {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: 1fr auto auto auto auto 1fr;
+    grid-template-areas:
+      "player ."
+      "player top"
+      "player title"
+      "player desc"
+      "player nav"
+      "player .";
+    column-gap: 28px;
+  }
+  .video-card--vertical .player { grid-area: player; --player-h: min(70svh, 600px); width: calc(var(--player-h) * 9 / 16); }
+  .video-card--vertical .video-card__top { grid-area: top; padding-top: 0; }
+  .video-card--vertical .video-card__title { grid-area: title; margin-top: 4px; font-size: 1.6rem; }
+  .video-card--vertical .video-card__desc { grid-area: desc; }
+  .video-card--vertical .video-card__nav { grid-area: nav; }
+}
+
 @media (min-width: 900px) {
   .hero { padding-bottom: 140px; }
   .video-card { padding: 18px 18px 22px; }
-  .atom { right: -10%; }
+  .bulb { right: -4%; }
 }
 
 @media (hover: hover) {
   .video-card:hover::before, .about:hover::before { opacity: 1; }
   .btn--ghost:hover { background: rgba(255, 255, 255, 0.14); }
-  .btn--primary:hover { box-shadow: 0 16px 40px -10px rgba(92, 225, 230, 0.8); }
+  .btn--primary:hover { box-shadow: 0 16px 40px -10px rgba(255, 210, 63, 0.75); }
   .player__facade:hover img { transform: scale(1.04); }
   .player__facade:hover .play-btn { scale: 1.08; }
 }
@@ -627,7 +699,7 @@ code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-si
     transition-duration: 0.001ms !important;
   }
   .js .word, .js .enter, .js .reveal { opacity: 1; transform: none; filter: none; }
-  .atom { display: none; }
+  .bulb__glow, .bulb__rays { opacity: 1 !important; } .bulb__filament { stroke: var(--accent) !important; }
 }
 
 /* Quem pediu "reduzir transparência" recebe superfícies sólidas */

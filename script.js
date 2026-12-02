@@ -15,16 +15,17 @@ window.__siteOk = true; // avisa o index.html que o script carregou
    ========================================================================== */
 const CONFIG = {
   // Nome curto que aparece na barra superior e na aba do navegador
-  marca: "[Nome curto do projeto]",
+  marca: "Heróis da Energia",
 
   // Selo acima do título
-  selo: "Feira de Ciências",
+  selo: "Feira de Ciências · 8º ano",
 
   // Título principal. Coloque *asteriscos* em volta das palavras que
   // devem ganhar o degradê animado. Ex.: "Energia que vem do *Sol*"
-  titulo: "[Título do *trabalho* aqui]",
+  // (frase tirada do vídeo 1: "nós somos os heróis da economia de energia elétrica")
+  titulo: "Heróis da *economia de energia*",
 
-  subtitulo: "[Uma frase que resume o tema: o que vocês investigaram e por quê.]",
+  subtitulo: "Você já parou pra pensar como a energia elétrica faz parte da nossa vida? Assista aos vídeos e venha fazer parte dessa missão com a gente!",
 
   // Integrantes do grupo (pode ter 1, 2, 3 ou mais nomes)
   autores: ["[Integrante 1]", "[Integrante 2]", "[Integrante 3]"],
@@ -33,8 +34,8 @@ const CONFIG = {
   botaoHero: "Assistir aos vídeos",
 
   secaoVideos: {
-    titulo: "Os vídeos do projeto",
-    descricao: "Toque em um vídeo para assistir. Use a barra no topo para pular entre eles.",
+    titulo: "A missão em 3 vídeos",
+    descricao: "Toque no vídeo para assistir com som. Quando um termina, o próximo aparece logo abaixo.",
   },
 
   // ---------------------------------------------------------------------
@@ -50,14 +51,17 @@ const CONFIG = {
   //     Aceita youtube.com/watch?v=...  ·  youtu.be/...  ·  youtube.com/shorts/...
   //
   // Se os dois estiverem preenchidos, o "arquivo" tem prioridade.
-  // "rotulo" é o nome curto que aparece na barra superior.
+  // "rotulo"  = nome curto que aparece na barra superior.
+  // "formato" = "vertical" (gravado em pé no celular, 9:16)
+  //             ou "horizontal" (gravado deitado, 16:9).
   // ---------------------------------------------------------------------
   videos: [
     {
       rotulo: "Vídeo 1",
-      titulo: "[Título do vídeo 1]",
-      descricao: "[Breve descrição: o que o visitante vai ver neste vídeo.]",
-      duracao: "[0:00]",
+      titulo: "Nós somos os heróis da energia",
+      descricao: "Os alunos do 8º ano mostram como a energia elétrica faz parte da nossa vida, perguntam se estamos usando essa energia de forma correta e apresentam o projeto, que faz parte do programa PMA.",
+      duracao: "0:38",
+      formato: "vertical",
       arquivo: "videos/video1.mp4",
       capa: "videos/video1.jpg",
       youtube: "",
@@ -67,6 +71,7 @@ const CONFIG = {
       titulo: "[Título do vídeo 2]",
       descricao: "[Breve descrição: o que o visitante vai ver neste vídeo.]",
       duracao: "[0:00]",
+      formato: "vertical",
       arquivo: "videos/video2.mp4",
       capa: "videos/video2.jpg",
       youtube: "",
@@ -76,6 +81,7 @@ const CONFIG = {
       titulo: "[Título do vídeo 3]",
       descricao: "[Breve descrição: o que o visitante vai ver neste vídeo.]",
       duracao: "[0:00]",
+      formato: "vertical",
       arquivo: "videos/video3.mp4",
       capa: "videos/video3.jpg",
       youtube: "",
@@ -102,6 +108,7 @@ const CONFIG = {
   const $$ = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
   const movimentoReduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const vibrar = (ms = 8) => { if (navigator.vibrate) navigator.vibrate(ms); }; // só Android
+  const ehVertical = (video) => video.formato === "vertical";
   const semAsteriscos = (t) => String(t || "").replace(/\*/g, "");
   const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -248,7 +255,7 @@ const CONFIG = {
         : `<a class="btn btn--ghost btn--small" href="#sobre">Sobre${ICONES.proximo}</a>`;
 
       const card = document.createElement("article");
-      card.className = "video-card glass reveal";
+      card.className = "video-card glass reveal" + (ehVertical(video) ? " video-card--vertical" : "");
       card.id = `video-${n}`;
       card.setAttribute("aria-labelledby", `video-${n}-titulo`);
       card.innerHTML = `
@@ -323,7 +330,7 @@ const CONFIG = {
   function montarPlayer(i) {
     const video = CONFIG.videos[i];
     const player = $(`#video-${i + 1} .player`);
-    player.className = "player";
+    player.className = ehVertical(video) ? "player player--vertical" : "player";
 
     if (!video._tipo) {
       // Vídeo ainda não enviado / link não colado → espaço reservado
@@ -349,7 +356,8 @@ const CONFIG = {
       ${capa ? `<img src="${esc(capa)}" alt="" loading="lazy" decoding="async" width="1280" height="720">` : ""}
       <span class="player__shade"></span>
       <span class="play-btn">${ICONES.play}</span>
-      <span class="player__hint">Toque para assistir</span>`;
+      <span class="player__hint">Toque para assistir com som</span>
+      ${video.duracao && !video.duracao.startsWith("[") ? `<span class="player__time">${esc(video.duracao)}</span>` : ""}`;
     // Sem capa (ou capa não enviada): fica o fundo em degradê
     const img = $("img", botao);
     if (img) img.addEventListener("error", () => img.remove(), { once: true });
@@ -570,7 +578,7 @@ const CONFIG = {
     const nada = { iniciar() {}, parar() {} };
     if (!ctx) return nada;
 
-    const cor = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#5ce1e6";
+    const cor = getComputedStyle(document.documentElement).getPropertyValue("--particle").trim() || "#6fa2ff";
     let w = 0, h = 0, pts = [], raf = null;
 
     function redimensionar() {

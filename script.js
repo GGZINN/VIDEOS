@@ -109,6 +109,9 @@ const CONFIG = {
   const movimentoReduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const vibrar = (ms = 8) => { if (navigator.vibrate) navigator.vibrate(ms); }; // só Android
   const ehVertical = (video) => video.formato === "vertical";
+  // true só quando o site é aberto no próprio computador (localhost ou arquivo):
+  // mostra dicas técnicas nos espaços reservados, que o público não vê.
+  const modoEdicao = location.protocol === "file:" || ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
   const semAsteriscos = (t) => String(t || "").replace(/\*/g, "");
   const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -221,7 +224,18 @@ const CONFIG = {
       const forte = document.createElement("strong");
       forte.textContent = juntarNomes(autores);
       texto.append(forte);
-      if (CONFIG.escola) texto.append(document.createElement("br"), CONFIG.escola);
+      if (CONFIG.escola) {
+        // Cada parte separada por "·" fica inteira na mesma linha (evita "8º ano" sozinho)
+        const linha = document.createElement("span");
+        CONFIG.escola.split("·").map((t) => t.trim()).filter(Boolean).forEach((parte, k) => {
+          if (k) linha.append(" · ");
+          const s = document.createElement("span");
+          s.className = "nowrap";
+          s.textContent = parte;
+          linha.append(s);
+        });
+        texto.append(document.createElement("br"), linha);
+      }
       box.replaceChildren(avatares, texto);
     }
     $("#aboutPeople").replaceChildren(...autores.map((nome) => {
@@ -339,7 +353,9 @@ const CONFIG = {
         <div class="placeholder">
           <span class="placeholder__icon">${ICONES.play}</span>
           <strong>Vídeo ${i + 1} em breve</strong>
-          <small>Envie <code>videos/video${i + 1}.mp4</code> ou cole um link em <code>CONFIG.videos[${i}]</code></small>
+          <small>${modoEdicao
+            ? `Envie <code>videos/video${i + 1}.mp4</code> ou cole um link em <code>CONFIG.videos[${i}]</code>`
+            : "Estamos finalizando este vídeo. Volte daqui a pouco!"}</small>
         </div>`;
       return;
     }
@@ -356,8 +372,7 @@ const CONFIG = {
       ${capa ? `<img src="${esc(capa)}" alt="" loading="lazy" decoding="async" width="1280" height="720">` : ""}
       <span class="player__shade"></span>
       <span class="play-btn">${ICONES.play}</span>
-      <span class="player__hint">Toque para assistir com som</span>
-      ${video.duracao && !video.duracao.startsWith("[") ? `<span class="player__time">${esc(video.duracao)}</span>` : ""}`;
+      <span class="player__hint">Toque para assistir com som</span>`;
     // Sem capa (ou capa não enviada): fica o fundo em degradê
     const img = $("img", botao);
     if (img) img.addEventListener("error", () => img.remove(), { once: true });
@@ -485,19 +500,24 @@ const CONFIG = {
     if (!("IntersectionObserver" in window)) return;
     const nav = $("#segmented");
     const itens = $$(".segmented__item", nav);
+    const marcar = (idx) => {
+      nav.classList.toggle("has-active", idx >= 0);
+      if (idx >= 0) nav.style.setProperty("--i", idx);
+      itens.forEach((it, k) => {
+        it.classList.toggle("is-active", k === idx);
+        if (k === idx) it.setAttribute("aria-current", "true"); else it.removeAttribute("aria-current");
+      });
+    };
+    // Observa a faixa do meio da tela: o vídeo que estiver ali fica marcado.
+    // Ao chegar no "Sobre" ou voltar ao topo, nenhum fica marcado.
     const io = new IntersectionObserver((entradas) => {
       entradas.forEach((e) => {
         if (!e.isIntersecting) return;
-        const idx = Number(e.target.id.split("-")[1]) - 1;
-        nav.style.setProperty("--i", idx);
-        nav.classList.add("has-active");
-        itens.forEach((it, k) => {
-          it.classList.toggle("is-active", k === idx);
-          if (k === idx) it.setAttribute("aria-current", "true"); else it.removeAttribute("aria-current");
-        });
+        marcar(e.target.classList.contains("video-card") ? Number(e.target.id.split("-")[1]) - 1 : -1);
       });
     }, { rootMargin: "-45% 0px -50% 0px" });
     $$(".video-card").forEach((c) => io.observe(c));
+    [$("#inicio"), $("#sobre")].forEach((el) => el && io.observe(el));
   }
 
   // Barra superior aparece quando o título grande sai da tela (como no iOS)

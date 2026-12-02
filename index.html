@@ -14,7 +14,9 @@
 
   <!-- Acelera o carregamento das miniaturas dos vídeos -->
   <link rel="preconnect" href="https://i.ytimg.com">
-  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+  <!-- "?v=" força o navegador a baixar a versão nova (pode deixar como está) -->
+  <link rel="stylesheet" href="style.css?v=3">
 
   <script>
     // Marca que o JavaScript está ativo (libera as animações de entrada).
@@ -24,7 +26,7 @@
       if (!window.__siteOk) document.documentElement.classList.remove("js");
     }, 4000);
   </script>
-  <script defer src="script.js"></script>
+  <script defer src="script.js?v=3"></script>
 </head>
 
 <body>

@@ -279,6 +279,7 @@ main { overflow-x: hidden; overflow-x: clip; }
 .avatar:nth-child(3) { background: linear-gradient(135deg, var(--accent-3), var(--accent)); }
 .hero__names { font-size: 0.9rem; line-height: 1.35; color: var(--text-muted); }
 .hero__names strong { color: var(--text); font-weight: 650; }
+.nowrap { white-space: nowrap; }
 
 .hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; margin-top: 32px; }
 .hero__count { font-size: 0.85rem; color: var(--text-muted); }
@@ -291,6 +292,10 @@ main { overflow-x: hidden; overflow-x: clip; }
   opacity: 0.85;
   overflow: visible;      /* deixa o brilho passar das bordas do desenho */
   pointer-events: none;
+}
+/* Celular: lâmpada menor e mais alta, para não encostar no título */
+@media (max-width: 560px) {
+  .bulb { top: 0; right: -10%; width: 46vw; }
 }
 .bulb__glow { opacity: 0; transform-origin: 100px 92px; }
 .bulb__glass { fill: rgba(255, 255, 255, 0.04); stroke: rgba(255, 255, 255, 0.22); stroke-width: 1.5; }
@@ -498,14 +503,6 @@ main { overflow-x: hidden; overflow-x: clip; }
 .placeholder__icon svg { width: 22px; height: 22px; margin-left: 3px; }
 .placeholder small { color: var(--text-muted); font-size: 0.78rem; }
 
-/* Duração no canto da capa (como nos apps de vídeo curto) */
-.player__time {
-  position: absolute; right: 12px; bottom: 12px;
-  padding: 3px 9px; border-radius: var(--radius-pill);
-  font-size: 0.75rem; font-weight: 650; font-variant-numeric: tabular-nums;
-  color: #fff; background: rgba(0, 0, 0, 0.55);
-}
-
 /* ---------- Vídeo VERTICAL (9:16, gravado no celular) ----------
    Ocupa quase a tela toda no celular, como um Story/Reels, e no
    computador fica ao lado do texto. Definido por "formato" no CONFIG. */
@@ -523,7 +520,6 @@ main { overflow-x: hidden; overflow-x: clip; }
 }
 .player--vertical .play-btn { width: 80px; height: 80px; }
 .player--vertical .player__hint { left: 50%; translate: -50% 0; bottom: 18px; white-space: nowrap; }
-.player--vertical .player__time { top: 14px; right: 14px; bottom: auto; }
 
 .video-card__title {
   margin: 16px 6px 6px;
